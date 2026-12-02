@@ -145,6 +145,10 @@ em biologia, com referências em ABNT, relevância para o TCC e ordem de leitura
 - [`docs/tcc_revisado.html`](docs/tcc_revisado.html): versão formatada para importar no Google Docs ou Word.
 - [`docs/referencias_tcc_abnt.md`](docs/referencias_tcc_abnt.md): somente a lista de referências, para colar direto no documento.
 
+### Proposta de API / recebimento de dados
+
+- [`docs/api_arquitetura.md`](docs/api_arquitetura.md): comparação Rails × FastAPI, modelo de dados, endpoints e plano de implantação para uma camada de ingestão e consulta. Documento de decisão — nada implementado.
+
 ## O que cada script faz
 
 | Script | Função |
