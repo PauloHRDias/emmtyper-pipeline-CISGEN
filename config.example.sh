@@ -31,6 +31,14 @@ export VFDB_DB="$PROJETO_DIR/banco_dados/vfdb_pyogenes_index"
 export VFDB_MIN_PIDENT="${VFDB_MIN_PIDENT:-90}"
 export VFDB_MIN_QCOV="${VFDB_MIN_QCOV:-70}"
 
+# Limiares do QC de montagem. Ajustaveis para assemblies Nanopore de isolados:
+export QC_MIN_TOTAL="${QC_MIN_TOTAL:-1500000}"
+export QC_MAX_TOTAL="${QC_MAX_TOTAL:-2500000}"
+export QC_MAX_CONTIGS="${QC_MAX_CONTIGS:-500}"
+export QC_MAX_NS_PCT="${QC_MAX_NS_PCT:-1.0}"
+export QC_MIN_GC="${QC_MIN_GC:-35.0}"
+export QC_MAX_GC="${QC_MAX_GC:-42.0}"
+
 # Saidas consolidadas.
 export SCRIPT_EPIBUILDER="$PROJETO_DIR/scripts/prepara_epibuilder.py"
 export SAIDA_EPIBUILDER="$PROJETO_DIR/resultados_consolidados/epibuilder_metadata.tsv"

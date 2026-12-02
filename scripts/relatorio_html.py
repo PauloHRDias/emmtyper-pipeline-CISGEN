@@ -974,6 +974,26 @@ date -Is > resultados/data_execucao.txt
 ''')}
 <p class="nota">Os 30 genomas são assemblies públicos de <i>S. pyogenes</i> obtidos pela NCBI Datasets API (taxon 1314, RefSeq/GCF, Complete Genome, sem duplicatas). Os metadados clínicos de exemplo são sintéticos e estão em <code>docs/metadados_exemplo.tsv</code>.</p>
 </div>
+<div class="panel"><h2><span class="id">11</span> Modo produção — isolados reais</h2>
+<p class="nota">Os 30 genomas de validação permanecem em <code>entrada/</code>. As amostras reais devem ser colocadas em <code>entrada_real/</code> (ignorado pelo Git) e processadas apenas pelo comando abaixo, que antes valida a remessa.</p>
+{cmd('', '''
+cd ~/teste_emmtyper
+# 1) colocar os .fna em entrada_real/  (ID = nome ate o primeiro ponto)
+# 2) preparar os metadados anonimizados
+cp docs/modelo_metadados_isolados.tsv metadados/isolados.tsv
+# editar metadados/isolados.tsv com os dados reais anonimizados
+
+# 3) ajustar limites de QC em config.sh, se necessario
+#    QC_MAX_CONTIGS / QC_MIN_TOTAL / QC_MAX_TOTAL / QC_MIN_GC / QC_MAX_GC
+
+# 4) validar + processar em um unico comando
+./processar_isolados.sh
+
+# relatorio da validacao:
+cat logs/validacao_entrada.tsv
+''')}
+<p class="nota">O validador verifica FASTA, IDs duplicados, colunas obrigatórias e possíveis dados identificáveis. Se houver erro, nada é processado. Dados reais devem ficar apenas no servidor interno/VPN — nunca nos links públicos de demonstração.</p>
+</div>
 <footer>CIGenS/SC · UFSC · LACEN/SC · DIVE/SC · emmtyper 0.2.0 (BLAST) · VFDB S. pyogenes ·
 laudos via Ollama llama3:8b são apoio à interpretação, não diagnóstico.</footer>
 </main>

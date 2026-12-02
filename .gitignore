@@ -28,6 +28,7 @@ analises/
 # ============================================
 # Dados brutos e assemblies
 # ============================================
+entrada_real/
 *.fna
 *.fa
 *.fasta

@@ -68,6 +68,33 @@ cd ~/teste_emmtyper
 ./pipeline_principal.sh --help
 ```
 
+### Modo produção — isolados reais
+
+Use **somente** este caminho quando as amostras do LACEN/SC chegarem. Ele mantém
+os 30 genomas de validação separados em `entrada/` e processa apenas os isolados
+em `entrada_real/`:
+
+```bash
+# 1) colocar os assemblies (.fna) em entrada_real/
+#    ID_Amostra = nome do arquivo até o primeiro ponto (ex.: LACEN_001.fna → LACEN_001)
+
+# 2) copiar e preencher o modelo de metadados (anonimizado, sem nome de paciente)
+cp docs/modelo_metadados_isolados.tsv metadados/isolados.tsv
+# editar metadados/isolados.tsv ...
+
+# 3) ajustar limites de QC em config.sh, se necessário:
+#    QC_MAX_CONTIGS, QC_MIN_TOTAL, QC_MAX_TOTAL, QC_MIN_GC, QC_MAX_GC
+
+# 4) validar a remessa e processar (um comando)
+./processar_isolados.sh
+```
+
+`processar_isolados.sh` roda primeiro `scripts/validar_entrada.py` (verifica IDs,
+FASTA, duplicatas, colunas obrigatórias e possíveis dados identificáveis) e só
+então chama o pipeline. O relatório da validação fica em
+`logs/validacao_entrada.tsv`. **Nunca publique resultados reais nos links
+públicos de demonstração** — use o servidor interno/VPN.
+
 ### Teste rápido ao retomar
 
 Se você voltar em outro dia e quiser apenas confirmar que tudo continua funcionando,

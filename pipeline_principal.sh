@@ -25,7 +25,9 @@ GERAR_LAUDOS=1
 GERAR_RELATORIO=1
 GERAR_HTML=1
 METADADOS=""
+ENTRADA_CUSTOM=""
 AMOSTRAS=()
+AMOSTRAS_PEDIDAS=()
 
 uso() {
   cat <<'EOF'
@@ -38,6 +40,7 @@ Uso: ./pipeline_principal.sh [opcoes]
   --sem-html            pula o dashboard HTML autocontido
   --pcr                 inclui tipagem por PCR in silico
   --metadados CAMINHO   junta metadados clinico-epidemiologicos (CSV/TSV)
+  --entrada DIRETORIO   usa outro diretorio de assemblies (ex.: entrada_real)
   --amostra CAMINHO     processa apenas uma amostra
   -h, --help            mostra esta ajuda
 EOF
@@ -50,6 +53,18 @@ while [ "$#" -gt 0 ]; do
     --sem-qc)       USAR_QC=0; shift ;;
     --sem-relatorio) GERAR_RELATORIO=0; shift ;;
     --sem-html)     GERAR_HTML=0; shift ;;
+    --entrada)
+      if [ "$#" -lt 2 ]; then
+        echo "ERRO: --entrada requer um diretorio." >&2
+        exit 2
+      fi
+      if [ ! -d "$2" ]; then
+        echo "ERRO: diretorio nao encontrado: $2" >&2
+        exit 2
+      fi
+      ENTRADA_CUSTOM="$2"
+      shift 2
+      ;;
     --metadados)
       if [ "$#" -lt 2 ]; then
         echo "ERRO: --metadados requer um caminho." >&2
@@ -67,13 +82,7 @@ while [ "$#" -gt 0 ]; do
         echo "ERRO: --amostra requer um caminho." >&2
         exit 2
       fi
-      CANDIDATO="$2"
-      [ -f "$CANDIDATO" ] || CANDIDATO="$ENTRADA_DIR/$2"
-      if [ ! -f "$CANDIDATO" ]; then
-        echo "ERRO: amostra nao encontrada: $2" >&2
-        exit 2
-      fi
-      AMOSTRAS+=("$CANDIDATO")
+      AMOSTRAS_PEDIDAS+=("$2")
       shift 2
       ;;
     -h|--help)      uso; exit 0 ;;
@@ -82,6 +91,21 @@ while [ "$#" -gt 0 ]; do
       exit 2
       ;;
   esac
+done
+
+if [ -n "$ENTRADA_CUSTOM" ]; then
+  ENTRADA_DIR="$ENTRADA_CUSTOM"
+fi
+
+for CANDIDATO in "${AMOSTRAS_PEDIDAS[@]}"; do
+  if [ -f "$CANDIDATO" ]; then
+    AMOSTRAS+=("$CANDIDATO")
+  elif [ -f "$ENTRADA_DIR/$CANDIDATO" ]; then
+    AMOSTRAS+=("$ENTRADA_DIR/$CANDIDATO")
+  else
+    echo "ERRO: amostra nao encontrada: $CANDIDATO" >&2
+    exit 2
+  fi
 done
 
 mkdir -p resultados_blast resultados_pcr logs resultados_consolidados
@@ -108,7 +132,14 @@ if [ "$USAR_QC" -eq 1 ]; then
   echo " QC basico de montagem"
   echo "=============================================================="
   "$CONDA_PREFIX/bin/python" "$RAIZ/scripts/qc_montagem.py" \
-    --saida "$QC_TSV" "${AMOSTRAS[@]}"
+    --saida "$QC_TSV" \
+    --min-total-length "$QC_MIN_TOTAL" \
+    --max-total-length "$QC_MAX_TOTAL" \
+    --max-contigs "$QC_MAX_CONTIGS" \
+    --max-ns-pct "$QC_MAX_NS_PCT" \
+    --min-gc "$QC_MIN_GC" \
+    --max-gc "$QC_MAX_GC" \
+    "${AMOSTRAS[@]}"
   STATUS_QC=$?
   if [ "$STATUS_QC" -ne 0 ]; then
     echo "AVISO: o QC de montagem terminou com codigo $STATUS_QC." >&2
